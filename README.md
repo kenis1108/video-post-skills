@@ -4,6 +4,8 @@
 
 写一句话交给 agent，它自己抽帧看画面 → 写口播稿 → 生成配音 → 逐句对轴 → 压字幕 → 验收。
 
+先看效果：[同一段前后的对比](#示例同一片段的前后对比)。
+
 ## 包含的 Skill
 
 | Skill | 作用 | 目录 |
@@ -11,6 +13,19 @@
 | 视频配音对轴 | 按画面逐句写口播、克隆指定音色、对轴混音、压制时间轴字幕 | [`voiceover-subtitle/`](voiceover-subtitle/) |
 
 后续计划放进来：字幕翻译、封面批量生成、多段成片合并。
+
+## 示例：同一片段的前后对比
+
+同一段 15 秒素材（原片 0:03–0:18：接线 → 屏幕点亮 → 开机出 MAZDA 标），画面一个字没改：
+
+| 版本 | 文件 | 差别 |
+|---|---|---|
+| 改之前 | [`demo/before.mp4`](demo/before.mp4) | 原片，无口播、无字幕 |
+| 改之后 | [`demo/after.mp4`](demo/after.mp4) | 两句口播 + 逐句字幕：「线一搭，屏就亮了」「开机先甩个马自达标出来」 |
+
+两段各 15 秒、约 1.5 MB，点链接在 GitHub 页面里直接播放。素材是作者自己拍的，仅作效果演示。
+
+这就是这个 skill 的全部野心：不加特效、不重剪，只把「画面里正在发生的事」用一句话说准，并且准时出现。
 
 ## 它解决什么问题
 
@@ -87,9 +102,9 @@ python3 voiceover-subtitle/scripts/align_voiceover.py spec.json
 python3 voiceover-subtitle/scripts/verify_audio_mix.py --video final.mp4 --voice vo.wav
 ```
 
-## 在线参考
+## 其他参考
 
-目标效果看这两条（第三方教程，与仓库无关联，只看「成片 + 逐句旁白 + 同步字幕」是什么感觉）：
+手动在剪辑软件里做同样的事（第三方教程，与仓库无关联，只看「成片 + 逐句旁白 + 同步字幕」是什么感觉）：
 
 - 片子剪完之后再加 AI 旁白：https://www.iesdouyin.com/share/video/7649289135538718715
 - 小白版配音 + 字幕制作：https://www.iesdouyin.com/share/video/7552462356871204136
@@ -105,6 +120,9 @@ python3 voiceover-subtitle/scripts/verify_audio_mix.py --video final.mp4 --voice
 video-post-skills/
 ├── README.md
 ├── LICENSE
+├── demo/
+│   ├── before.mp4                     # 原片片段（无口播、无字幕）
+│   └── after.mp4                      # 同段时间轴上的配音 + 字幕版
 └── voiceover-subtitle/
     ├── SKILL.md
     ├── references/
