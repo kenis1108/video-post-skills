@@ -2,6 +2,8 @@
 
 给「**已经剪好的视频**」做后期加工的 Agent Skill 合集。画面一个字不动，只给它配声音、字幕和发布物料。
 
+中文 | [English](README.en.md)
+
 写一句话交给 agent，它自己抽帧看画面 → 写口播稿 → 生成配音 → 逐句对轴 → 压字幕 → 验收。
 
 先看效果：[同一段前后的对比](#示例同一片段的前后对比)。
@@ -122,6 +124,7 @@ python3 voiceover-subtitle/scripts/verify_audio_mix.py --video final.mp4 --voice
 ```
 video-post-skills/
 ├── README.md
+├── README.en.md
 ├── LICENSE
 ├── demo/
 │   ├── before.mp4                     # 原片片段（无口播、无字幕）
@@ -137,6 +140,10 @@ video-post-skills/
         ├── clone_quality.py            # 克隆音色质检
         └── verify_audio_mix.py         # 混音完整性验收
 ```
+
+## 同系列
+
+[article-post-skills](https://github.com/kenis1108/article-post-skills) —— 公众号文章的后期：正文补完、去 AI 味、摘要、标题、封面。
 
 ## 边界
 
