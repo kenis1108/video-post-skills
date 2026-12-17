@@ -133,6 +133,7 @@ video-post-skills/
     ├── SKILL.md
     ├── references/
     │   ├── narration-checklist.md      # 口播稿怎么写
+    │   ├── platform-limits.md          # 各平台发布格式限制（话题数/标题/封面）
     │   ├── tts-cloning.md              # 音色克隆流程与失败判据
     │   └── mediakit-commands.md        # 默认命令实现（可换）
     └── scripts/

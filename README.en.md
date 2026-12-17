@@ -124,6 +124,7 @@ video-post-skills/
     ├── SKILL.md
     ├── references/
     │   ├── narration-checklist.md      # how to write lines
+    │   ├── platform-limits.md          # per-platform publish limits (tags/title/cover)
     │   ├── tts-cloning.md              # cloning flow and failure signals
     │   └── mediakit-commands.md        # default command implementation (replaceable)
     └── scripts/
