@@ -2,7 +2,7 @@
 """检查音色档案（voice-profile.yaml）是否配好。
 
 用法：
-    python3 scripts/check_voice_profile.py            # 默认读 ../voice-profile.yaml
+    python3 scripts/check_voice_profile.py            # 自动找 ~/.config 真档案，找不到才用 skill 模板
     python3 scripts/check_voice_profile.py --profile my-voice.yaml
 
 输出分三种：
@@ -55,17 +55,33 @@ def as_float(data, key, default=0.0):
         return default
 
 
+def resolve(explicit):
+    """档案查找顺序：--profile > ~/.config/… > skill 目录里的模板。"""
+    skill = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "voice-profile.yaml")
+    if explicit:
+        return os.path.abspath(explicit), False
+    user = os.path.join(os.path.expanduser("~"), ".config",
+                        "video-voiceover-subtitle", "voice-profile.yaml")
+    if os.path.exists(user):
+        return os.path.abspath(user), os.path.exists(skill)
+    return os.path.abspath(skill), False
+
+
 def main():
     ap = argparse.ArgumentParser()
-    default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "voice-profile.yaml")
-    ap.add_argument("--profile", default=default)
+    ap.add_argument("--profile", default=None,
+                    help="默认自动找 ~/.config 下的真档案，找不到才用 skill 目录模板")
     args = ap.parse_args()
 
-    path = os.path.abspath(args.profile)
+    path, shadowed = resolve(args.profile)
     print(f"音色档案: {path}")
+    if shadowed:
+        print("（skill 目录里的 voice-profile.yaml 是模板，不参与校验；改音色请改上面这个文件）")
     if not os.path.exists(path):
         print("[错误] 文件不存在")
-        print("→ 先问用户要参考音色（参考音频 / 自录 / 只说风格），再按模板建这个文件")
+        print("→ 先问用户要参考音色（参考音频 / 自录 / 只说风格）")
+        print("→ 建档案：mkdir -p ~/.config/video-voiceover-subtitle && "
+              "cp voice-profile.yaml ~/.config/video-voiceover-subtitle/")
         return 1
 
     data = load(path)

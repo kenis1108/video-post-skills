@@ -1,6 +1,12 @@
 # ═══════════════════════════════════════════════════════════
 # 音色档案 —— 这个 skill 里唯一需要你手填的文件
 #
+# ⚠ 本文件是「模板」，不要在这里填：更新/重装 skill 会把它覆盖，
+#   放在仓库里也容易被误提交。复制出去再填：
+#     mkdir -p ~/.config/video-voiceover-subtitle
+#     cp voice-profile.yaml ~/.config/video-voiceover-subtitle/
+#   脚本会自动找 ~/.config 那份，找不到才回退到这个模板。
+#
 # 填一次，之后每条片子都按这里配音；想换音色只改这个文件。
 # 多个音色：复制成 voice-profile.xxx.yaml，跑的时候用 --profile 指定。
 #
