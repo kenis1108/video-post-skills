@@ -4,7 +4,7 @@ Post-production skills for video that is **already cut**. The picture stays unto
 
 [中文](README.md) | English
 
-Say one sentence to your agent: it samples frames, writes the voiceover, generates the narration audio, aligns it line by line, burns in the subtitles, then verifies the result.
+Say one sentence to your agent: it samples frames, writes the voiceover, reads the voice profile for the narration audio, aligns it line by line, burns in the subtitles, then verifies the result.
 
 See it first: [before and after on the same clip](#example-before-and-after).
 
@@ -12,7 +12,7 @@ See it first: [before and after on the same clip](#example-before-and-after).
 
 | Skill | What it does | Folder |
 |---|---|---|
-| Voiceover + subtitles | Writes narration per shot, clones a reference voice, aligns and mixes it, burns time-coded subtitles | [`voiceover-subtitle/`](voiceover-subtitle/) |
+| Voiceover + subtitles | Writes narration per shot, voices any voice from the profile, aligns and mixes it, burns time-coded subtitles | [`voiceover-subtitle/`](voiceover-subtitle/) |
 
 Planned: subtitle translation, batch cover generation, multi-clip merging.
 
@@ -48,22 +48,57 @@ git clone https://github.com/kenis1108/video-post-skills.git
 ln -s "$PWD/video-post-skills/voiceover-subtitle" ~/.claude/skills/video-voiceover-subtitle
 ```
 
-`cp -r` works too. SKILL.md is self-contained; `references/` and `scripts/` travel with the folder.
+`cp -r` works too. SKILL.md is self-contained; `references/`, `scripts/` and `voice-profile.yaml` travel with the folder.
+
+## Voice profile: the only file you fill in
+
+`voiceover-subtitle/voice-profile.yaml` is the single place you edit. Fill it once; every clip after that is voiced from it. To change the voice, change this file — the workflow itself never moves, which is why it works for **any** voice.
+
+Pick one of three ways:
+
+| What you have | `mode` | Also fill |
+|---|---|---|
+| An audio/video clip containing the target voice (3–10 s ideal) | `clone` | `reference_source` (local path or **direct** URL), `reference_start`, `reference_end`, `consent` |
+| A few lines you recorded yourself | `clone` | Same as above, `consent: self`, using your own take as the reference |
+| Only a style description ("man in his sixties, slow") | `describe` | At least 3 `describe_*` fields; output is not any specific person |
+
+Check it before voicing:
+
+```bash
+python3 voiceover-subtitle/scripts/check_voice_profile.py
+```
+
+**What happens when the reference source is empty**: the check reports `[缺失] reference_source` and the agent must stop and ask you for it. It writes your answer back into the profile, re-runs the check, and only continues once it passes. It will not silently pick a voice of its own — that is a hard rule in step 0 of SKILL.md.
+
+Example (clone):
+
+```yaml
+name: "workshop narrator"
+mode: "clone"
+reference_source: "/data/ref/engine-bay.mp4"
+reference_start: 0.6
+reference_end: 5.3
+consent: "self"
+atempo: 1.00
+```
+
+To keep several voices: copy to `voice-profile.<label>.yaml` and pass `--profile` at run time.
 
 ## Dependencies
 
 | Dependency | Needed | Notes |
 |---|---|---|
 | ffmpeg | yes | frame/audio extraction, subtitle burn-in |
-| python3 + numpy | yes | the three scripts |
+| python3 | yes | four scripts (profile check / alignment / clone QC / mix verification); only the QC script needs numpy |
 | ASR + TTS + mixing API | optional | examples use `mediakit-cli`; whisper / edge-tts / ElevenLabs work fine — edit `references/mediakit-commands.md` |
 
-## Six steps
+## Seven steps (step 0 is the voice)
 
+0. **Confirm the voice profile** — run `check_voice_profile.py`; if the reference source is missing, ask the user for it first
 1. **Probe the footage** — duration, resolution, frame rate; use ASR to see whether there is any speech
 2. **Build the shot timeline** — contact sheet at `fps=1/8`, then targeted frames at the cuts
 3. **Write the script** — one sentence per shot; get the user to approve the table before recording
-4. **Generate narration** — voice cloning or described synthesis; check pitch on every clip
+4. **Generate narration** — clone or described synthesis, per the profile's `mode`; check every clip
 5. **Align, mix, burn** — per-line `atempo` into each slot, keep the original audio
 6. **Verify** — cross-correlate line by line for missing sentences, compare RMS to confirm the original audio was not ducked
 
@@ -122,12 +157,14 @@ video-post-skills/
 │   └── after.mp4                      # same timeline, with voice + subtitles
 └── voiceover-subtitle/
     ├── SKILL.md
+    ├── voice-profile.yaml              # voice profile template (the only file you fill in)
     ├── references/
     │   ├── narration-checklist.md      # how to write lines
     │   ├── platform-limits.md          # per-platform publish limits (tags/title/cover)
     │   ├── tts-cloning.md              # cloning flow and failure signals
     │   └── mediakit-commands.md        # default command implementation (replaceable)
     └── scripts/
+        ├── check_voice_profile.py      # profile check (stops when the reference is missing)
         ├── align_voiceover.py          # per-line alignment
         ├── clone_quality.py            # cloned-voice QC
         └── verify_audio_mix.py         # mix verification
@@ -141,7 +178,7 @@ video-post-skills/
 
 - **No picture editing**: no speed change, no trimming, no reordering. Re-cutting is out of scope.
 - **Alignment has a physical limit**: keep per-line stretch within 0.85–1.15×. Beyond that the script length is wrong — rewriting reads better than stretching.
-- **Voice rights are your call**: if the reference audio comes from someone else's video, clear permission first.
+- **Voice rights are your call**: if the reference audio comes from someone else's video, clear permission first and set `consent: licensed` in the profile; for public releases prefer your own recording (`consent: self`).
 - **The heuristics are tuned for Chinese**: chars per second, font size and safe areas assume Chinese vertical video. Scale accordingly for other languages.
 
 ## License

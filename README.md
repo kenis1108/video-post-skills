@@ -4,7 +4,7 @@
 
 中文 | [English](README.en.md)
 
-写一句话交给 agent，它自己抽帧看画面 → 写口播稿 → 生成配音 → 逐句对轴 → 压字幕 → 验收。
+写一句话交给 agent，它自己抽帧看画面 → 写口播稿 → 按音色档案配音 → 逐句对轴 → 压字幕 → 验收。
 
 先看效果：[同一段前后的对比](#示例同一片段的前后对比)。
 
@@ -12,7 +12,7 @@
 
 | Skill | 作用 | 目录 |
 |---|---|---|
-| 视频配音对轴 | 按画面逐句写口播、克隆指定音色、对轴混音、压制时间轴字幕 | [`voiceover-subtitle/`](voiceover-subtitle/) |
+| 视频配音对轴 | 按画面逐句写口播、按音色档案配任意音色、对轴混音、压制时间轴字幕 | [`voiceover-subtitle/`](voiceover-subtitle/) |
 
 后续计划放进来：字幕翻译、封面批量生成、多段成片合并。
 
@@ -52,22 +52,57 @@ ln -s "$PWD/video-post-skills/voiceover-subtitle" \
   ~/.doubao/agent_mode/workspace/.user_skills/video-voiceover-subtitle
 ```
 
-不想用软链就直接 `cp -r` 过去。SKILL.md 是自包含的，`references/` 和 `scripts/` 跟着目录走就行。
+不想用软链就直接 `cp -r` 过去。SKILL.md 是自包含的，`references/`、`scripts/` 和 `voice-profile.yaml` 跟着目录走就行。
+
+## 音色档案：唯一要你手填的文件
+
+`voiceover-subtitle/voice-profile.yaml` 是这个 skill 里**唯一需要填**的地方。填一次，之后每条片子都按它配音；想换个声音，只改这个文件，流程一步不动 —— 所以它对任何音色都成立，不分男女老少、不分是谁。
+
+三种填法，选一种：
+
+| 你手上有什么 | `mode` 填 | 还要填 |
+|---|---|---|
+| 一段有目标人声的音频/视频（3–10 秒最佳） | `clone` | `reference_source`（本地路径或**直链**）、`reference_start`、`reference_end`、`consent` |
+| 你自己念的几句 | `clone` | 同上，`consent: self`，参考段就用你录的那段 |
+| 只有风格描述（"六十岁老伯、语速慢"） | `describe` | `describe_*` 里至少 3 项，产出不是某个具体人的声音 |
+
+填完自检：
+
+```bash
+python3 voiceover-subtitle/scripts/check_voice_profile.py
+```
+
+**参考来源空着会怎样**：自检会直接报 `[缺失] reference_source`，agent 必须先停下来问你，拿到参考音频（或你选择自录 / 只给风格）写回档案、自检通过后才继续。不会自己挑一个音色顶上 —— 这是硬规则，写在 SKILL.md 第 0 步。
+
+示例（clone）：
+
+```yaml
+name: "老马6解说"
+mode: "clone"
+reference_source: "/data/ref/laoma6.mp4"
+reference_start: 0.6
+reference_end: 5.3
+consent: "self"
+atempo: 1.00
+```
+
+想在一个人身上存多套音色：复制成 `voice-profile.<叫法>.yaml`，跑的时候用 `--profile` 指定。
 
 ## 依赖
 
 | 依赖 | 必需 | 说明 |
 |---|---|---|
 | ffmpeg | ✅ | 抽帧、抽音、拉时间轴、烧字幕 |
-| python3 + numpy | ✅ | 三个脚本（对轴 / 克隆质检 / 混音验收） |
+| python3 | ✅ | 四个脚本（音色档案自检 / 对轴 / 克隆质检 / 混音验收），只有质检脚本用到 numpy |
 | ASR + TTS + 混音接口 | 可选 | 默认示例用 `mediakit-cli`，换成 whisper / edge-tts / ElevenLabs 都可以，改 `references/mediakit-commands.md` 就行 |
 
-## 六步流程
+## 七步流程（第 0 步是音色）
 
+0. **确认音色档案** — 跑 `check_voice_profile.py`；缺参考来源就先问用户要，拿到了才往下走
 1. **探测素材** — 时长、分辨率、帧率，ASR 看原声里有没有人声
 2. **建立镜头时间轴** — `fps=1/8` 抽帧拼图一次看全片，转折点定点补帧
 3. **写口播稿** — 一句对一段画面，先给用户过稿再配音
-4. **生成配音** — 参考音频克隆或描述式合成，每段过基频质检
+4. **生成配音** — 按档案 `mode` 走克隆或描述式合成，每段过质检
 5. **对轴 + 混音 + 压字幕** — 逐句 atempo 拉伸进时间槽，保留原声混音
 6. **验收** — 逐句互相关查有没有漏句，比 RMS 查原声有没有被压低
 
@@ -131,12 +166,14 @@ video-post-skills/
 │   └── after.mp4                      # 同段时间轴上的配音 + 字幕版
 └── voiceover-subtitle/
     ├── SKILL.md
+    ├── voice-profile.yaml              # 音色档案模板（唯一要你填的文件）
     ├── references/
     │   ├── narration-checklist.md      # 口播稿怎么写
     │   ├── platform-limits.md          # 各平台发布格式限制（话题数/标题/封面）
     │   ├── tts-cloning.md              # 音色克隆流程与失败判据
     │   └── mediakit-commands.md        # 默认命令实现（可换）
     └── scripts/
+        ├── check_voice_profile.py      # 音色档案自检（缺参考来源就拦下来）
         ├── align_voiceover.py          # 逐句对轴
         ├── clone_quality.py            # 克隆音色质检
         └── verify_audio_mix.py         # 混音完整性验收
@@ -150,7 +187,7 @@ video-post-skills/
 
 - **不剪辑画面**：不改速、不裁切、不重排。要重新剪就不属于这个 skill。
 - **对轴有物理上限**：单句拉伸建议 0.85–1.15 倍，超出就是稿子字数不对，改稿比硬拉好听。
-- **音色合规自己把关**：参考音频如果来自他人视频，先确认授权再用；公开发布建议用自录音色。
+- **音色合规自己把关**：参考音频如果来自他人视频，先确认授权再用，并在档案里把 `consent` 填成 `licensed`；公开发布建议用自录音色（`consent: self`）。
 - **口播经验值偏中文**：字/秒、字号、字幕安全区都是按中文竖屏调的，其他语言自己折算。
 
 ## License
