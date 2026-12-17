@@ -1,21 +1,30 @@
 # 参考音色克隆：流程与失败判据
 
-目标：让配音听起来就是用户点名的那个人（配音员、某位博主、或用户自己）。
+目标：让配音听起来就是用户点名的那个人（配音员、某位博主、或用户自己）。换成谁都一样 —— 音色只从 `voice-profile.yaml` 来，流程不认具体是谁。
 
-> 合规前置：参考音频若来自他人视频，先确认授权；要公开发布的内容建议改用自录音色，不要在产物里指认具体账号。
+> 合规前置：`consent` 必须先填（`self` 自录 / `licensed` 已授权）。参考音频若来自他人视频，先确认授权；要公开发布的内容建议改用自录音色，不要在产物里指认具体账号。
+
+## 0. 先过自检
+
+```bash
+python3 scripts/check_voice_profile.py
+```
+
+`[缺失]` 里只要出现 `reference_source`，就**停在这里**：先问用户要参考音频（3–10 秒纯人声、本地文件或直链），拿到再写回档案。不要自己从别处找素材凑一个。
 
 ## 1. 取参考音频
 
-用户给的参考素材常是整条视频，但真正有目标音色的可能只有开头一句。
+参考素材常是整条视频，但真正有目标音色的可能只有开头一句 —— 档案里写的 `reference_start` / `reference_end` 就是这一步要的。
 
 ```bash
 # 先整段提取
-mediakit-cli editing extract-audio --video-url ref.mp4 --format wav
-# 再按 ASR 或用户提示截出那几秒
-mediakit-cli editing trim-audio --audio-url ref.wav --start-time 0.2 --end-time 6.9 --format wav
+mediakit-cli editing extract-audio --video-url "$reference_source" --format wav
+# 再截出档案里指的那几秒
+mediakit-cli editing trim-audio --audio-url ref.wav \
+  --start-time "$reference_start" --end-time "$reference_end" --format wav
 ```
 
-参考段 3–10 秒最佳；太长（>15s）反而让克隆漂移。截完用 `probe-audio-metadata` 确认时长。
+参考段 3–10 秒最佳；太长（>15s）反而让克隆漂移。截完用 `probe-audio-metadata` 确认时长，再喂克隆接口。
 
 ## 2. URL 必须用直链
 
@@ -63,6 +72,7 @@ python3 scripts/clone_quality.py --ref ref.wav --test gen.wav
 
 多来源片段混用（生成 + 用户自录）语速常差 20% 以上。统一手法：
 - 用 `editing adjust-audio-speed --speed 1.10`（或脚本内 ffmpeg atempo）把整批拉到同一倍速
+- 整批倍率以档案里的 `atempo` 为准（默认 1.00），别每条片子现调一个值
 - atempo 上限建议 1.15，超过就要改稿减字，否则齿音和颗粒感明显
 - 对齐后仍要在交付说明里指出哪几句来自用户自录
 
@@ -71,4 +81,10 @@ python3 scripts/clone_quality.py --ref ref.wav --test gen.wav
 接口就是复现不了用户要的声音时，不要在公开产物里硬撑：
 - 请用户自己念一遍发回（保留原声段落，只压缩不重录）
 - 或换描述式合成，并明确告知"这不是原音色"
-- 记录一份失败参数（参考段时长、接口、错误信息）供下次参考
+- 把失败参数（参考段起止、接口、错误信息）写回 `voice-profile.yaml` 的 `notes`，下次不用重试
+
+## 8. 换音色 / 存多个音色
+
+- 换一个人配：直接改 `voice-profile.yaml` 的 `name` + `mode` + `reference_*`，重跑第 0 步自检即可，SKILL.md 的流程一步不动。
+- 想同时留着几个人：复制成 `voice-profile.<叫法>.yaml`，跑的时候 `--profile voice-profile.xxx.yaml` 指定；主文件名保持 `voice-profile.yaml`，默认读它。
+- 改了参考段就重跑 `check_voice_profile.py`：参考段长度、授权状态、atempo 越界都会在那一步拦下来。
