@@ -58,6 +58,15 @@ ln -s "$PWD/video-post-skills/voiceover-subtitle" \
 
 `voiceover-subtitle/voice-profile.yaml` 是这个 skill 里**唯一需要填**的地方。填一次，之后每条片子都按它配音；想换个声音，只改这个文件，流程一步不动 —— 所以它对任何音色都成立，不分男女老少、不分是谁。
 
+**放在哪**：别在 skill 目录里填，先复制出去：
+
+```bash
+mkdir -p ~/.config/video-voiceover-subtitle
+cp voiceover-subtitle/voice-profile.yaml ~/.config/video-voiceover-subtitle/
+```
+
+放技能目录外有两个好处：`git pull` 更新或重装 skill 不会把它覆盖，也不会因为放在仓库里被误提交。脚本按 `--profile` → `~/.config/…` → skill 目录模板 的顺序找，所以填好后不用额外配路径。
+
 三种填法，选一种：
 
 | 你手上有什么 | `mode` 填 | 还要填 |
@@ -166,7 +175,7 @@ video-post-skills/
 │   └── after.mp4                      # 同段时间轴上的配音 + 字幕版
 └── voiceover-subtitle/
     ├── SKILL.md
-    ├── voice-profile.yaml              # 音色档案模板（唯一要你填的文件）
+    ├── voice-profile.yaml              # 音色档案模板（复制到 ~/.config 再填）
     ├── references/
     │   ├── narration-checklist.md      # 口播稿怎么写
     │   ├── platform-limits.md          # 各平台发布格式限制（话题数/标题/封面）

@@ -54,6 +54,15 @@ ln -s "$PWD/video-post-skills/voiceover-subtitle" ~/.claude/skills/video-voiceov
 
 `voiceover-subtitle/voice-profile.yaml` is the single place you edit. Fill it once; every clip after that is voiced from it. To change the voice, change this file — the workflow itself never moves, which is why it works for **any** voice.
 
+**Where to keep it**: don't fill it inside the skill folder — copy it out first:
+
+```bash
+mkdir -p ~/.config/video-voiceover-subtitle
+cp voiceover-subtitle/voice-profile.yaml ~/.config/video-voiceover-subtitle/
+```
+
+Keeping it outside the skill has two upsides: `git pull` or reinstalling the skill will not overwrite it, and it cannot be committed to the repo by accident. The script looks in `--profile` → `~/.config/…` → skill-folder template order, so no path wiring is needed.
+
 Pick one of three ways:
 
 | What you have | `mode` | Also fill |
@@ -157,7 +166,7 @@ video-post-skills/
 │   └── after.mp4                      # same timeline, with voice + subtitles
 └── voiceover-subtitle/
     ├── SKILL.md
-    ├── voice-profile.yaml              # voice profile template (the only file you fill in)
+    ├── voice-profile.yaml              # template (copy to ~/.config before filling)
     ├── references/
     │   ├── narration-checklist.md      # how to write lines
     │   ├── platform-limits.md          # per-platform publish limits (tags/title/cover)
