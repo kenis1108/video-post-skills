@@ -13,8 +13,10 @@
 | Skill | 作用 | 目录 |
 |---|---|---|
 | 视频配音对轴 | 按画面逐句写口播、按音色档案配任意音色、对轴混音、压制时间轴字幕 | [`voiceover-subtitle/`](voiceover-subtitle/) |
+| 多段拼接与转场 | 多条实拍片段统一规格拼成一条成片，选干净不糊主体的转场，一次成型保高清 | [`video-concat-transition/`](video-concat-transition/) |
+| BGM 提取与铺底 | 从指定音频提取 BGM，去人声留伴奏，挑节奏段全片循环铺底，低电平垫底不压环境音和口播 | [`bgm-mix/`](bgm-mix/) |
 
-后续计划放进来：字幕翻译、封面批量生成、多段成片合并。
+后续计划放进来：字幕翻译、封面批量生成。
 
 ## 示例：同一片段的前后对比
 
@@ -173,19 +175,31 @@ video-post-skills/
 ├── demo/
 │   ├── before.mp4                     # 原片片段（无口播、无字幕）
 │   └── after.mp4                      # 同段时间轴上的配音 + 字幕版
-└── voiceover-subtitle/
+├── voiceover-subtitle/
+│   ├── SKILL.md
+│   ├── voice-profile.yaml              # 音色档案模板（复制到 ~/.config 再填）
+│   ├── references/
+│   │   ├── narration-checklist.md      # 口播稿怎么写
+│   │   ├── platform-limits.md          # 各平台发布格式限制（话题数/标题/封面）
+│   │   ├── tts-cloning.md              # 音色克隆流程与失败判据
+│   │   └── mediakit-commands.md        # 默认命令实现（可换）
+│   └── scripts/
+│       ├── check_voice_profile.py      # 音色档案自检（缺参考来源就拦下来）
+│       ├── align_voiceover.py          # 逐句对轴
+│       ├── clone_quality.py            # 克隆音色质检
+│       └── verify_audio_mix.py         # 混音完整性验收
+├── video-concat-transition/
+│   ├── SKILL.md
+│   └── references/
+│       └── concat-recipe.md           # 统一规格 / xfade 转场链 / 保画质编码
+└── bgm-mix/
     ├── SKILL.md
-    ├── voice-profile.yaml              # 音色档案模板（复制到 ~/.config 再填）
+    ├── bgm-profile.yaml                # BGM 档案模板（复制到 ~/.config 再填）
     ├── references/
-    │   ├── narration-checklist.md      # 口播稿怎么写
-    │   ├── platform-limits.md          # 各平台发布格式限制（话题数/标题/封面）
-    │   ├── tts-cloning.md              # 音色克隆流程与失败判据
-    │   └── mediakit-commands.md        # 默认命令实现（可换）
+    │   └── bgm-recipe.md               # 声道判定 / AI 分轨 / 循环铺满 / 验收口径
     └── scripts/
-        ├── check_voice_profile.py      # 音色档案自检（缺参考来源就拦下来）
-        ├── align_voiceover.py          # 逐句对轴
-        ├── clone_quality.py            # 克隆音色质检
-        └── verify_audio_mix.py         # 混音完整性验收
+        ├── check_bgm_profile.py        # BGM 档案自检（缺来源就拦下来）
+        └── verify_bgm_mix.py           # BGM 铺满、原轨未压、无削波验收
 ```
 
 ## 同系列
