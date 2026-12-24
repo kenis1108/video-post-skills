@@ -13,8 +13,10 @@ See it first: [before and after on the same clip](#example-before-and-after).
 | Skill | What it does | Folder |
 |---|---|---|
 | Voiceover + subtitles | Writes narration per shot, voices any voice from the profile, aligns and mixes it, burns time-coded subtitles | [`voiceover-subtitle/`](voiceover-subtitle/) |
+| Multi-clip concat + transitions | Unifies several clips into one cut, picks clean transitions that don't blur the subject, encodes once to preserve quality | [`video-concat-transition/`](video-concat-transition/) |
+| BGM extraction + bed | Pulls music from a source, strips vocals to keep the instrumental, loops a chosen section across the whole cut, low-level bed without burying ambience or narration | [`bgm-mix/`](bgm-mix/) |
 
-Planned: subtitle translation, batch cover generation, multi-clip merging.
+Planned: subtitle translation, batch cover generation.
 
 ## Example: before and after
 
@@ -164,19 +166,31 @@ video-post-skills/
 ├── demo/
 │   ├── before.mp4                     # raw clip
 │   └── after.mp4                      # same timeline, with voice + subtitles
-└── voiceover-subtitle/
+├── voiceover-subtitle/
+│   ├── SKILL.md
+│   ├── voice-profile.yaml              # template (copy to ~/.config before filling)
+│   ├── references/
+│   │   ├── narration-checklist.md      # how to write lines
+│   │   ├── platform-limits.md          # per-platform publish limits (tags/title/cover)
+│   │   ├── tts-cloning.md              # cloning flow and failure signals
+│   │   └── mediakit-commands.md        # default command implementation (replaceable)
+│   └── scripts/
+│       ├── check_voice_profile.py      # profile check (stops when the reference is missing)
+│       ├── align_voiceover.py          # per-line alignment
+│       ├── clone_quality.py            # cloned-voice QC
+│       └── verify_audio_mix.py         # mix verification
+├── video-concat-transition/
+│   ├── SKILL.md
+│   └── references/
+│       └── concat-recipe.md            # unify spec / xfade chain / quality-preserving encode
+└── bgm-mix/
     ├── SKILL.md
-    ├── voice-profile.yaml              # template (copy to ~/.config before filling)
+    ├── bgm-profile.yaml                # BGM profile template (copy to ~/.config before filling)
     ├── references/
-    │   ├── narration-checklist.md      # how to write lines
-    │   ├── platform-limits.md          # per-platform publish limits (tags/title/cover)
-    │   ├── tts-cloning.md              # cloning flow and failure signals
-    │   └── mediakit-commands.md        # default command implementation (replaceable)
+    │   └── bgm-recipe.md              # channel check / AI separation / loop bed / verification
     └── scripts/
-        ├── check_voice_profile.py      # profile check (stops when the reference is missing)
-        ├── align_voiceover.py          # per-line alignment
-        ├── clone_quality.py            # cloned-voice QC
-        └── verify_audio_mix.py         # mix verification
+        ├── check_bgm_profile.py        # BGM profile check (stops when the source is missing)
+        └── verify_bgm_mix.py           # BGM bed coverage, original preserved, no clipping
 ```
 
 ## Also in this series
