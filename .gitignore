@@ -1,0 +1,8 @@
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 本地私有配置与素材（真档案放 ~/.config，音频放 ~/.local/share，不进仓库）
+*.local.yaml
+*.local.wav
+*.local.m4a
